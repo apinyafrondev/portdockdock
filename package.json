@@ -1,8 +1,8 @@
 {
-  "name": "harborports_manager",
+  "name": "portdockdock",
   "version": "1.0.0",
   "private": true,
-  "description": "Centralized port and project registry for Kussoriz workspace",
+  "description": "Cross-platform local port and project registry",
   "scripts": {
     "dev": "concurrently -n API,WEB -c cyan,green \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
     "dev:backend": "npm --prefix backend run dev",

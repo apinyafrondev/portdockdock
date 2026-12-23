@@ -156,7 +156,7 @@ export function PortModal({
             <p className="card-desc">
               {editing
                 ? "Modify project metadata or reassign its local port."
-                : "Register a new Kussoriz project port into HarborPorts SQLite."}
+                : "Register a new project port into PortDockDock SQLite."}
             </p>
           </div>
           <button

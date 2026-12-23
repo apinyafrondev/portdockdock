@@ -1,4 +1,4 @@
-# HarborPorts Manager (`harborports_manager`)
+# PortDockDock
 
 Centralized local port and project registry for **Windows**, **macOS**, and **Linux**.
 
@@ -15,7 +15,7 @@ Centralized local port and project registry for **Windows**, **macOS**, and **Li
 ### macOS / Linux
 
 ```bash
-cd harborports_manager
+cd PortDockDock
 npm install
 npm --prefix backend install
 npm --prefix frontend install
@@ -25,7 +25,7 @@ npm run dev
 ### Windows
 
 ```powershell
-cd harborports_manager
+cd PortDockDock
 npm.cmd install
 npm.cmd --prefix backend install
 npm.cmd --prefix frontend install

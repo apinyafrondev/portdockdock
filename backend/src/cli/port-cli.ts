@@ -33,12 +33,12 @@ function parseFlags(args: string[]): Record<string, string> {
 }
 
 /**
- * Prints usage documentation for the HarborPorts CLI tool.
+ * Prints usage documentation for the PortDockDock CLI tool.
  */
 function printUsage(): void {
   console.log(
     [
-      "HarborPorts Manager CLI (Kussoriz Port Registry)",
+      "PortDockDock CLI (Local Port Registry)",
       "",
       "Commands:",
       "  list                                 List all registered ports with live status",
@@ -55,7 +55,7 @@ function printUsage(): void {
 }
 
 /**
- * Executes the requested HarborPorts CLI subcommand directly against SQLite
+ * Executes the requested PortDockDock CLI subcommand directly against SQLite
  * so developers and AI agents can check and reserve ports even when the HTTP
  * server is not running.
  */

@@ -5,7 +5,7 @@ import { createDatabase } from "./lib/db.js";
 import { logger } from "./lib/logger.js";
 
 /**
- * Boots the HarborPorts Manager backend server bound to loopback (127.0.0.1)
+ * Boots the PortDockDock backend server bound to loopback (127.0.0.1)
  * and registers graceful shutdown handlers to close HTTP and SQLite cleanly.
  */
 function startServer(): void {
@@ -30,7 +30,7 @@ function startServer(): void {
       dbPath: env.DB_PATH,
       workspaceRoot: env.WORKSPACE_ROOT,
     },
-    "HarborPorts Manager API started"
+    "PortDockDock API started"
   );
 
   registerShutdownHandlers(() => {

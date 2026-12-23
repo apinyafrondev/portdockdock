@@ -3,11 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HarborPorts Manager — Kussoriz Port Registry</title>
+    <title>PortDockDock — Local Port Registry</title>
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem("harborports-theme");
+          var saved = localStorage.getItem("portdockdock-theme") || localStorage.getItem("harborports-theme");
           var prefersDark =
             window.matchMedia &&
             window.matchMedia("(prefers-color-scheme: dark)").matches;

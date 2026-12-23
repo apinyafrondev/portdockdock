@@ -5,10 +5,10 @@ import Database from "better-sqlite3";
 /**
  * Opens and initializes the SQLite database using better-sqlite3, creating
  * parent directories if needed, enabling WAL mode, running idempotent schema
- * migrations, and seeding HarborPorts Manager's own default ports.
+ * migrations, and seeding PortDockDock's own default ports.
  *
  * @param dbPath - Filesystem path to the SQLite file, or ":memory:" for tests.
- * @param seedDefaults - Whether to seed default HarborPorts ports (5010, 5011) if empty.
+ * @param seedDefaults - Whether to seed default PortDockDock ports (5010, 5011) if empty.
  * @returns Configured better-sqlite3 Database instance.
  */
 export function createDatabase(
@@ -134,7 +134,7 @@ export function seedDefaultWorkspace(db: Database.Database, defaultWorkspaceRoot
 }
 
 /**
- * Seeds HarborPorts Manager's own Frontend (5010) and Backend API (5011) ports
+ * Seeds PortDockDock's own Frontend (5010) and Backend API (5011) ports
  * if they are not yet registered, preventing accidental collisions with itself.
  *
  * @param db - Active better-sqlite3 database connection.
@@ -157,8 +157,8 @@ function seedDefaultPorts(db: Database.Database): void {
 
   const defaults = [
     {
-      project_name: "harborports_manager",
-      folder_name: "harborports_manager",
+      project_name: "portdockdock",
+      folder_name: "portdockdock",
       service_name: "frontend",
       port: 5010,
       category: "tool",
@@ -166,13 +166,13 @@ function seedDefaultPorts(db: Database.Database): void {
       tech_stack: "React + Vite + TypeScript",
       status: "active",
       local_url: "http://localhost:5010",
-      notes: "HarborPorts Manager Dashboard UI",
+      notes: "PortDockDock Dashboard UI",
       source: "manual",
-      details: "Seeded HarborPorts Manager Dashboard frontend port (5010)",
+      details: "Seeded PortDockDock Dashboard frontend port (5010)",
     },
     {
-      project_name: "harborports_manager",
-      folder_name: "harborports_manager",
+      project_name: "portdockdock",
+      folder_name: "portdockdock",
       service_name: "backend",
       port: 5011,
       category: "tool",
@@ -180,9 +180,9 @@ function seedDefaultPorts(db: Database.Database): void {
       tech_stack: "Node.js + Hono + better-sqlite3",
       status: "active",
       local_url: "http://127.0.0.1:5011",
-      notes: "HarborPorts Manager REST API",
+      notes: "PortDockDock REST API",
       source: "manual",
-      details: "Seeded HarborPorts Manager Backend API port (5011)",
+      details: "Seeded PortDockDock Backend API port (5011)",
     },
   ];
 

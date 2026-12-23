@@ -7,7 +7,7 @@ import { createApp } from "../../app.js";
 import { createDatabase } from "../../lib/db.js";
 import { probeLocalPort } from "./ports.service.js";
 
-describe("HarborPorts Manager API", () => {
+describe("PortDockDock API", () => {
   const tempDirs: string[] = [];
 
   /**

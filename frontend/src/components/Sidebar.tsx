@@ -62,7 +62,7 @@ export function Sidebar({
               <Anchor size={18} />
             </div>
             <div className="brand-text hide-when-collapsed">
-              <div className="brand-title">HarborPorts</div>
+              <div className="brand-title">PortDockDock</div>
               <div className="brand-sub">Kussoriz Registry</div>
             </div>
           </div>

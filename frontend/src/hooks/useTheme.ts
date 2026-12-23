@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 export type ThemeMode = "light" | "dark";
 
-const STORAGE_KEY = "harborports-theme";
+const STORAGE_KEY = "portdockdock-theme";
 
 function getInitialTheme(): ThemeMode {
   if (typeof document !== "undefined") {

@@ -199,7 +199,7 @@ export function App() {
             <div className="alert alert-warning">
               <span>
                 Backend API (:5011) is currently unreachable. Start the server with{" "}
-                <code className="mono">npm run dev</code> inside <code className="mono">harborports_manager</code>.
+                <code className="mono">npm run dev</code> inside the <code className="mono">PortDockDock</code> directory.
               </span>
               <button type="button" className="btn btn-sm" onClick={() => void refreshAll(false)}>
                 Retry

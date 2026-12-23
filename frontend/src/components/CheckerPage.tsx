@@ -29,7 +29,7 @@ const SUGGEST_CATEGORIES: Array<{
 export function CheckerPage({ onReserve, runtime }: CheckerPageProps) {
   const isWindows = runtime?.platform === "win32";
   const npmBin = isWindows ? "npm.cmd" : "npm";
-  const projectPath = runtime?.projectRoot || "<path-to-harborports_manager>";
+  const projectPath = runtime?.projectRoot || "<path-to-portdockdock>";
   const prefixArg = `--prefix "${projectPath}"`;
   const [portInput, setPortInput] = useState("");
   const [checking, setChecking] = useState(false);

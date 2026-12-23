@@ -36,7 +36,7 @@ export function createApp(options: CreateAppOptions): Hono {
   app.get("/healthz", (c) => {
     return c.json({
       status: "ok",
-      service: "harborports_manager",
+      service: "portdockdock",
       timestamp: new Date().toISOString(),
     });
   });
