@@ -14,7 +14,8 @@
     "port:check": "npm --prefix backend run port:check --silent --",
     "port:suggest": "npm --prefix backend run port:suggest --silent --",
     "port:register": "npm --prefix backend run port:register --silent --",
-    "port:scan": "npm --prefix backend run port:scan --silent --"
+    "port:scan": "npm --prefix backend run port:scan --silent --",
+    "port:workspace": "npm --prefix backend run port:workspace --silent --"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

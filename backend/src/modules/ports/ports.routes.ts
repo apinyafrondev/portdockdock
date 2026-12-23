@@ -5,11 +5,14 @@ import {
   auditQuerySchema,
   checkPortQuerySchema,
   createPortSchema,
+  createWorkspaceSchema,
   idParamSchema,
   listPortsQuerySchema,
   scanWorkspaceBodySchema,
   suggestPortQuerySchema,
   updatePortSchema,
+  updateWorkspaceFoldersSchema,
+  updateWorkspaceSchema,
 } from "./ports.schema.js";
 import type { PortsService } from "./ports.service.js";
 
@@ -101,11 +104,57 @@ export function createPortsRoutes(service: PortsService): Hono {
     return c.json({ data: logs });
   });
 
-  // Scan Kussoriz workspace directories (dryRun: true for preview, false to import)
+  // List configured scan workspaces with host existence and subfolder counts
+  router.get("/workspaces", (c) => {
+    const workspaces = service.listWorkspaces();
+    return c.json({ data: workspaces });
+  });
+
+  // Register a new workspace root directory to scan
+  router.post("/workspaces", async (c) => {
+    const rawBody = await readJsonBody(() => c.req.json());
+    const input = parseOrThrow(createWorkspaceSchema, rawBody);
+    const created = service.createWorkspace(input);
+    return c.json({ data: created }, 201);
+  });
+
+  // Update workspace label, path, or enabled toggle
+  router.patch("/workspaces/:id", async (c) => {
+    const { id } = parseOrThrow(idParamSchema, { id: c.req.param("id") });
+    const rawBody = await readJsonBody(() => c.req.json());
+    const patch = parseOrThrow(updateWorkspaceSchema, rawBody);
+    const updated = service.updateWorkspace(id, patch);
+    return c.json({ data: updated });
+  });
+
+  // Remove a configured scan workspace and its subfolder rules
+  router.delete("/workspaces/:id", (c) => {
+    const { id } = parseOrThrow(idParamSchema, { id: c.req.param("id") });
+    const deleted = service.deleteWorkspace(id);
+    return c.json({ data: deleted });
+  });
+
+  // List immediate subfolders inside a workspace and their include/exclude state
+  router.get("/workspaces/:id/folders", (c) => {
+    const { id } = parseOrThrow(idParamSchema, { id: c.req.param("id") });
+    const result = service.listWorkspaceFolders(id);
+    return c.json({ data: result });
+  });
+
+  // Save subfolder include/exclude selections for a workspace
+  router.put("/workspaces/:id/folders", async (c) => {
+    const { id } = parseOrThrow(idParamSchema, { id: c.req.param("id") });
+    const rawBody = await readJsonBody(() => c.req.json());
+    const { rules } = parseOrThrow(updateWorkspaceFoldersSchema, rawBody);
+    const result = service.updateWorkspaceFolders(id, rules);
+    return c.json({ data: result });
+  });
+
+  // Scan configured workspace directories (dryRun: true for preview, false to import)
   router.post("/scan", async (c) => {
     const rawBody = await readJsonBody(() => c.req.json().catch(() => ({})));
-    const { dryRun } = parseOrThrow(scanWorkspaceBodySchema, rawBody);
-    const result = service.scanWorkspace(dryRun);
+    const { dryRun, workspaceIds } = parseOrThrow(scanWorkspaceBodySchema, rawBody);
+    const result = service.scanWorkspace({ dryRun, workspaceIds });
     return c.json({ data: result });
   });
 

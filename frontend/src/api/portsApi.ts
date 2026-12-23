@@ -6,6 +6,8 @@ import type {
   PortFormPayload,
   PortsSummary,
   PortSuggestionResult,
+  ScanWorkspace,
+  WorkspaceFoldersResponse,
   WorkspaceScanResult,
 } from "../types/port";
 
@@ -96,10 +98,58 @@ export const portsApi = {
     });
   },
 
-  scanWorkspace: (dryRun: boolean): Promise<WorkspaceScanResult> => {
+  listWorkspaces: (): Promise<ScanWorkspace[]> => {
+    return requestJson<ScanWorkspace[]>("/api/ports/workspaces");
+  },
+
+  createWorkspace: (payload: {
+    label?: string;
+    path: string;
+    enabled?: boolean;
+  }): Promise<ScanWorkspace> => {
+    return requestJson<ScanWorkspace>("/api/ports/workspaces", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  updateWorkspace: (
+    id: number,
+    payload: { label?: string; path?: string; enabled?: boolean }
+  ): Promise<ScanWorkspace> => {
+    return requestJson<ScanWorkspace>(`/api/ports/workspaces/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteWorkspace: (id: number): Promise<ScanWorkspace> => {
+    return requestJson<ScanWorkspace>(`/api/ports/workspaces/${id}`, {
+      method: "DELETE",
+    });
+  },
+
+  listWorkspaceFolders: (id: number): Promise<WorkspaceFoldersResponse> => {
+    return requestJson<WorkspaceFoldersResponse>(`/api/ports/workspaces/${id}/folders`);
+  },
+
+  updateWorkspaceFolders: (
+    id: number,
+    rules: Array<{ folderName: string; included: boolean }>
+  ): Promise<WorkspaceFoldersResponse> => {
+    return requestJson<WorkspaceFoldersResponse>(`/api/ports/workspaces/${id}/folders`, {
+      method: "PUT",
+      body: JSON.stringify({ rules }),
+    });
+  },
+
+  scanWorkspace: (dryRun: boolean, workspaceIds?: number[]): Promise<WorkspaceScanResult> => {
     return requestJson<WorkspaceScanResult>("/api/ports/scan", {
       method: "POST",
-      body: JSON.stringify({ dryRun }),
+      body: JSON.stringify({
+        dryRun,
+        ...(workspaceIds && workspaceIds.length > 0 ? { workspaceIds } : {}),
+      }),
     });
   },
 

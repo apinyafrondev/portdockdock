@@ -11,7 +11,11 @@ import Database from "better-sqlite3";
  * @param seedDefaults - Whether to seed default HarborPorts ports (5010, 5011) if empty.
  * @returns Configured better-sqlite3 Database instance.
  */
-export function createDatabase(dbPath: string, seedDefaults = true): Database.Database {
+export function createDatabase(
+  dbPath: string,
+  seedDefaults = true,
+  defaultWorkspaceRoot?: string
+): Database.Database {
   // Ensure the data directory exists before opening a file-backed database
   if (dbPath !== ":memory:") {
     fs.mkdirSync(path.dirname(dbPath), { recursive: true });
@@ -28,6 +32,10 @@ export function createDatabase(dbPath: string, seedDefaults = true): Database.Da
 
   if (seedDefaults) {
     seedDefaultPorts(db);
+  }
+
+  if (defaultWorkspaceRoot) {
+    seedDefaultWorkspace(db, defaultWorkspaceRoot);
   }
 
   return db;
@@ -74,7 +82,55 @@ function initializeSchema(db: Database.Database): void {
 
     CREATE INDEX IF NOT EXISTS idx_port_audit_logs_created
       ON port_audit_logs (created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS scan_workspaces (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      label TEXT NOT NULL,
+      path TEXT NOT NULL UNIQUE,
+      enabled INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0, 1)),
+      is_default INTEGER NOT NULL DEFAULT 0 CHECK (is_default IN (0, 1)),
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+      updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS scan_folder_rules (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      workspace_id INTEGER NOT NULL,
+      folder_name TEXT NOT NULL,
+      included INTEGER NOT NULL DEFAULT 1 CHECK (included IN (0, 1)),
+      updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+      UNIQUE (workspace_id, folder_name),
+      FOREIGN KEY (workspace_id) REFERENCES scan_workspaces (id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_scan_folder_rules_workspace
+      ON scan_folder_rules (workspace_id);
   `);
+}
+
+/**
+ * Seeds the default workspace root into scan_workspaces when the table is empty
+ * so first-run installations immediately scan the current parent workspace.
+ *
+ * @param db - Active better-sqlite3 database connection.
+ * @param defaultWorkspaceRoot - Absolute workspace directory path to seed.
+ */
+export function seedDefaultWorkspace(db: Database.Database, defaultWorkspaceRoot: string): void {
+  const countRow = db
+    .prepare("SELECT COUNT(*) AS count FROM scan_workspaces")
+    .get() as { count: number };
+
+  if (countRow.count > 0) {
+    return;
+  }
+
+  const normalizedPath = path.resolve(defaultWorkspaceRoot);
+  const label = path.basename(normalizedPath) || normalizedPath;
+
+  db.prepare(
+    `INSERT OR IGNORE INTO scan_workspaces (label, path, enabled, is_default)
+     VALUES (?, ?, 1, 1)`
+  ).run(label, normalizedPath);
 }
 
 /**

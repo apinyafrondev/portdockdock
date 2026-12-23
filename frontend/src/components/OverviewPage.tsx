@@ -82,7 +82,7 @@ export function OverviewPage({
           <div className="kpi-value mono" style={{ color: "var(--success)" }}>
             {summary?.liveRunning ?? liveServices.length}
           </div>
-          <div className="kpi-sub">Active TCP on 127.0.0.1</div>
+          <div className="kpi-sub">Active TCP on localhost (IPv4 / IPv6)</div>
         </div>
 
         <div className="kpi-card">
@@ -242,7 +242,7 @@ export function OverviewPage({
         <div className="card-header">
           <div>
             <h2 className="card-title">Live Running Services ({liveServices.length})</h2>
-            <p className="card-desc">Registered services currently accepting connections on 127.0.0.1</p>
+            <p className="card-desc">Registered services currently accepting connections on localhost (IPv4 / IPv6)</p>
           </div>
           <button type="button" className="btn btn-sm" onClick={() => onNavigate("registry")}>
             <span>View Full Registry</span>

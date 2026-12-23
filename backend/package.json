@@ -13,7 +13,8 @@
     "port:check": "tsx src/cli/port-cli.ts check",
     "port:suggest": "tsx src/cli/port-cli.ts suggest",
     "port:register": "tsx src/cli/port-cli.ts register",
-    "port:scan": "tsx src/cli/port-cli.ts scan"
+    "port:scan": "tsx src/cli/port-cli.ts scan",
+    "port:workspace": "tsx src/cli/port-cli.ts workspace"
   },
   "dependencies": {
     "@hono/node-server": "^1.14.1",

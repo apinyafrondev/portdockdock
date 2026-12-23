@@ -1,9 +1,10 @@
-import { env } from "../config/env.js";
+import { env, projectRoot } from "../config/env.js";
 import { createDatabase } from "../lib/db.js";
 import { PortsRepository } from "../modules/ports/ports.repo.js";
 import {
   PORT_CATEGORIES,
   createPortSchema,
+  createWorkspaceSchema,
   type PortCategory,
 } from "../modules/ports/ports.schema.js";
 import { PortsService } from "../modules/ports/ports.service.js";
@@ -44,7 +45,11 @@ function printUsage(): void {
       "  check <port>                         Check if a port is free in SQLite and on OS",
       "  suggest [category]                   Suggest next available port (frontend|backend|tool|database|fullstack|other)",
       "  register --project <name> --port <n> [--category <cat>] [--service <svc>] [--stack <text>]",
-      "  scan [--import]                      Scan Kussoriz workspace (preview by default, --import to save)",
+      "  scan [--import] [--workspace-id <id>]  Scan configured workspaces (preview by default, --import to save)",
+      "  workspace list                       List configured scan workspaces",
+      "  workspace add --path <dir> [--label <name>]",
+      "  workspace toggle --id <id> --enabled <true|false>",
+      "  workspace remove --id <id>",
     ].join("\n")
   );
 }
@@ -62,10 +67,10 @@ async function main(): Promise<void> {
     return;
   }
 
-  const db = createDatabase(env.DB_PATH, true);
+  const db = createDatabase(env.DB_PATH, true, env.WORKSPACE_ROOT);
   try {
     const repo = new PortsRepository(db);
-    const service = new PortsService(repo, env.WORKSPACE_ROOT);
+    const service = new PortsService(repo, env.WORKSPACE_ROOT, undefined, projectRoot);
 
     if (command === "list") {
       const items = await service.listPorts({ live: true });
@@ -139,8 +144,76 @@ async function main(): Promise<void> {
 
     if (command === "scan") {
       const shouldImport = rest.includes("--import");
-      const result = service.scanWorkspace(!shouldImport);
+      const flags = parseFlags(rest);
+      let workspaceIds: number[] | undefined;
+      if (flags["workspace-id"]) {
+        const wsId = Number.parseInt(flags["workspace-id"], 10);
+        if (Number.isNaN(wsId) || wsId <= 0) {
+          console.error("Error: Provide a valid positive --workspace-id.");
+          process.exitCode = 1;
+          return;
+        }
+        workspaceIds = [wsId];
+      }
+      const result = service.scanWorkspace({ dryRun: !shouldImport, workspaceIds });
       console.log(JSON.stringify(result, null, 2));
+      return;
+    }
+
+    if (command === "workspace") {
+      const [subcommand, ...subRest] = rest;
+      const flags = parseFlags(subRest);
+
+      if (!subcommand || subcommand === "list") {
+        const workspaces = service.listWorkspaces();
+        console.log(JSON.stringify(workspaces, null, 2));
+        return;
+      }
+
+      if (subcommand === "add") {
+        const parsed = createWorkspaceSchema.safeParse({
+          label: flags.label,
+          path: flags.path,
+          enabled: flags.enabled ? flags.enabled !== "false" : true,
+        });
+        if (!parsed.success) {
+          console.error("Validation error:", parsed.error.flatten().fieldErrors);
+          process.exitCode = 1;
+          return;
+        }
+        const created = service.createWorkspace(parsed.data);
+        console.log(JSON.stringify(created, null, 2));
+        return;
+      }
+
+      if (subcommand === "toggle") {
+        const id = Number.parseInt(flags.id ?? "", 10);
+        if (Number.isNaN(id) || id <= 0 || !flags.enabled) {
+          console.error("Usage: workspace toggle --id <id> --enabled <true|false>");
+          process.exitCode = 1;
+          return;
+        }
+        const updated = service.updateWorkspace(id, {
+          enabled: flags.enabled === "true",
+        });
+        console.log(JSON.stringify(updated, null, 2));
+        return;
+      }
+
+      if (subcommand === "remove") {
+        const id = Number.parseInt(flags.id ?? "", 10);
+        if (Number.isNaN(id) || id <= 0) {
+          console.error("Usage: workspace remove --id <id>");
+          process.exitCode = 1;
+          return;
+        }
+        const deleted = service.deleteWorkspace(id);
+        console.log(JSON.stringify(deleted, null, 2));
+        return;
+      }
+
+      console.error(`Unknown workspace subcommand: ${subcommand}`);
+      process.exitCode = 1;
       return;
     }
 

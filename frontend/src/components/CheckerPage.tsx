@@ -1,10 +1,16 @@
 import { CheckCircle2, Sparkles, Terminal, XCircle } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { portsApi } from "../api/portsApi";
-import type { PortCategory, PortCheckResult, PortSuggestionResult } from "../types/port";
+import type {
+  PortCategory,
+  PortCheckResult,
+  PortSuggestionResult,
+  RuntimeInfo,
+} from "../types/port";
 
 interface CheckerPageProps {
   onReserve: (port: number, category?: PortCategory) => void;
+  runtime?: RuntimeInfo;
 }
 
 const SUGGEST_CATEGORIES: Array<{
@@ -20,7 +26,11 @@ const SUGGEST_CATEGORIES: Array<{
   { id: "other", label: "Other Services", range: "8000 - 8999" },
 ];
 
-export function CheckerPage({ onReserve }: CheckerPageProps) {
+export function CheckerPage({ onReserve, runtime }: CheckerPageProps) {
+  const isWindows = runtime?.platform === "win32";
+  const npmBin = isWindows ? "npm.cmd" : "npm";
+  const projectPath = runtime?.projectRoot || "<path-to-harborports_manager>";
+  const prefixArg = `--prefix "${projectPath}"`;
   const [portInput, setPortInput] = useState("");
   const [checking, setChecking] = useState(false);
   const [checkResult, setCheckResult] = useState<PortCheckResult | null>(null);
@@ -211,13 +221,13 @@ export function CheckerPage({ onReserve }: CheckerPageProps) {
 
           <pre className="code-block mono">
 {`# Suggest next free port (works even if server is stopped)
-npm --prefix /Users/sliverlab/workstation_mac/Kussoriz/harborports_manager run port:suggest -- frontend
+${npmBin} ${prefixArg} run port:suggest -- frontend
 
 # Check a specific port
-npm --prefix /Users/sliverlab/workstation_mac/Kussoriz/harborports_manager run port:check -- 3005
+${npmBin} ${prefixArg} run port:check -- 3005
 
 # Register a new project port immediately
-npm --prefix /Users/sliverlab/workstation_mac/Kussoriz/harborports_manager run port:register -- --project my_app --port 3005 --category frontend`}
+${npmBin} ${prefixArg} run port:register -- --project my_app --port 3005 --category frontend`}
           </pre>
         </section>
       </div>

@@ -4,7 +4,7 @@ import { z } from "zod";
 
 const currentFileDir = path.dirname(fileURLToPath(import.meta.url));
 // Project root is three levels above src/config/env.ts (harborports_manager/)
-const projectRoot = path.resolve(currentFileDir, "..", "..", "..");
+export const projectRoot = path.resolve(currentFileDir, "..", "..", "..");
 // Default workspace root is the parent Kussoriz directory
 const defaultWorkspaceRoot = path.resolve(projectRoot, "..");
 const defaultDbPath = path.join(projectRoot, "data", "harborports.sqlite");

@@ -1,6 +1,6 @@
 import { serve } from "@hono/node-server";
 import { createApp } from "./app.js";
-import { env } from "./config/env.js";
+import { env, projectRoot } from "./config/env.js";
 import { createDatabase } from "./lib/db.js";
 import { logger } from "./lib/logger.js";
 
@@ -9,10 +9,11 @@ import { logger } from "./lib/logger.js";
  * and registers graceful shutdown handlers to close HTTP and SQLite cleanly.
  */
 function startServer(): void {
-  const db = createDatabase(env.DB_PATH, true);
+  const db = createDatabase(env.DB_PATH, true, env.WORKSPACE_ROOT);
   const app = createApp({
     db,
     workspaceRoot: env.WORKSPACE_ROOT,
+    projectRoot,
     corsOrigins: env.CORS_ORIGINS,
   });
 
@@ -62,6 +63,9 @@ function registerShutdownHandlers(cleanup: () => void): void {
 
   process.on("SIGINT", () => shutdown("SIGINT"));
   process.on("SIGTERM", () => shutdown("SIGTERM"));
+  if (process.platform === "win32") {
+    process.on("SIGBREAK", () => shutdown("SIGBREAK"));
+  }
 }
 
 startServer();

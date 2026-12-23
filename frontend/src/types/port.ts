@@ -42,6 +42,12 @@ export interface PortFormPayload {
   source?: PortSource;
 }
 
+export interface RuntimeInfo {
+  platform: string;
+  workspaceRoot: string;
+  projectRoot: string;
+}
+
 export interface PortsSummary {
   totalRegistered: number;
   liveRunning: number;
@@ -59,6 +65,7 @@ export interface PortsSummary {
     backend: number;
     tool: number;
   };
+  runtime?: RuntimeInfo;
 }
 
 export interface PortCheckResult {
@@ -75,7 +82,44 @@ export interface PortSuggestionResult {
   suggestedPort: number;
 }
 
+export interface ScanWorkspace {
+  id: number;
+  label: string;
+  path: string;
+  enabled: boolean;
+  isDefault: boolean;
+  createdAt: string;
+  updatedAt: string;
+  exists: boolean;
+  totalFolders: number;
+  includedFolders: number;
+  excludedFolders: number;
+}
+
+export interface WorkspaceFolderItem {
+  folderName: string;
+  included: boolean;
+  hasExplicitRule: boolean;
+  isDefaultIgnored: boolean;
+}
+
+export interface WorkspaceFoldersResponse {
+  workspace: Pick<ScanWorkspace, "id" | "label" | "path" | "enabled" | "isDefault">;
+  exists: boolean;
+  folders: WorkspaceFolderItem[];
+}
+
+export interface ScannedWorkspaceSummary {
+  id: number | null;
+  label: string;
+  path: string;
+  exists: boolean;
+  scannedFolders: number;
+}
+
 export interface ScannedProjectCandidate {
+  workspaceId?: number | null;
+  workspaceLabel?: string;
   folderName: string;
   projectName: string;
   detectedPort: number | null;
@@ -93,6 +137,7 @@ export interface WorkspaceScanResult {
   scannedFolders: number;
   detectedWithPorts: number;
   importedCount: number;
+  workspaces?: ScannedWorkspaceSummary[];
   candidates: ScannedProjectCandidate[];
 }
 

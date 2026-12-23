@@ -227,11 +227,12 @@ export function App() {
           )}
 
           {currentPage === "checker" && (
-            <CheckerPage onReserve={handleOpenCreate} />
+            <CheckerPage onReserve={handleOpenCreate} runtime={summary?.runtime} />
           )}
 
           {currentPage === "scanner" && (
             <ScannerPage
+              workspaceRoot={summary?.runtime?.workspaceRoot}
               onImported={(msg) => {
                 showToast(msg);
                 void refreshAll(false);

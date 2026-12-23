@@ -81,6 +81,49 @@ export const suggestPortQuerySchema = z.object({
 
 export const scanWorkspaceBodySchema = z.object({
   dryRun: z.boolean().default(true),
+  workspaceIds: z.array(z.coerce.number().int().positive()).optional(),
+});
+
+export const createWorkspaceSchema = z.object({
+  label: z.string().trim().min(1).max(80).optional(),
+  path: z.string().trim().min(1, "Workspace path is required").max(500),
+  enabled: z.boolean().default(true),
+});
+
+export const updateWorkspaceSchema = z
+  .object({
+    label: z.string().trim().min(1, "Label cannot be empty").max(80).optional(),
+    path: z.string().trim().min(1, "Workspace path cannot be empty").max(500).optional(),
+    enabled: z.boolean().optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one field must be provided for update",
+  });
+
+const folderNameSchema = z
+  .string()
+  .trim()
+  .min(1, "Folder name is required")
+  .max(255)
+  .refine(
+    (name) =>
+      name !== "." &&
+      name !== ".." &&
+      !name.includes("/") &&
+      !name.includes("\\") &&
+      !name.includes("\0"),
+    { message: "Folder name must be a single directory name without path separators" }
+  );
+
+export const updateWorkspaceFoldersSchema = z.object({
+  rules: z
+    .array(
+      z.object({
+        folderName: folderNameSchema,
+        included: z.boolean(),
+      })
+    )
+    .max(1000),
 });
 
 export const idParamSchema = z.object({
@@ -94,3 +137,6 @@ export const auditQuerySchema = z.object({
 export type CreatePortInput = z.infer<typeof createPortSchema>;
 export type UpdatePortInput = z.infer<typeof updatePortSchema>;
 export type ListPortsQuery = z.infer<typeof listPortsQuerySchema>;
+export type CreateWorkspaceInput = z.infer<typeof createWorkspaceSchema>;
+export type UpdateWorkspaceInput = z.infer<typeof updateWorkspaceSchema>;
+export type WorkspaceFolderRuleInput = z.infer<typeof updateWorkspaceFoldersSchema>["rules"][number];

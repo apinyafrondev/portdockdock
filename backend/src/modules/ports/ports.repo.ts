@@ -6,6 +6,7 @@ import type {
   PortSource,
   PortStatus,
   UpdatePortInput,
+  WorkspaceFolderRuleInput,
 } from "./ports.schema.js";
 
 export interface PortAllocation {
@@ -34,6 +35,24 @@ export interface PortAuditLog {
   createdAt: string;
 }
 
+export interface ScanWorkspaceRecord {
+  id: number;
+  label: string;
+  path: string;
+  enabled: boolean;
+  isDefault: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ScanFolderRule {
+  id: number;
+  workspaceId: number;
+  folderName: string;
+  included: boolean;
+  updatedAt: string;
+}
+
 interface RawPortRow {
   id: number;
   project_name: string;
@@ -58,6 +77,24 @@ interface RawAuditRow {
   project_name: string;
   details: string | null;
   created_at: string;
+}
+
+interface RawWorkspaceRow {
+  id: number;
+  label: string;
+  path: string;
+  enabled: number;
+  is_default: number;
+  created_at: string;
+  updated_at: string;
+}
+
+interface RawFolderRuleRow {
+  id: number;
+  workspace_id: number;
+  folder_name: string;
+  included: number;
+  updated_at: string;
 }
 
 /**
@@ -99,6 +136,28 @@ function mapAuditRow(row: RawAuditRow): PortAuditLog {
     projectName: row.project_name,
     details: row.details,
     createdAt: row.created_at,
+  };
+}
+
+function mapWorkspaceRow(row: RawWorkspaceRow): ScanWorkspaceRecord {
+  return {
+    id: row.id,
+    label: row.label,
+    path: row.path,
+    enabled: row.enabled === 1,
+    isDefault: row.is_default === 1,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+function mapFolderRuleRow(row: RawFolderRuleRow): ScanFolderRule {
+  return {
+    id: row.id,
+    workspaceId: row.workspace_id,
+    folderName: row.folder_name,
+    included: row.included === 1,
+    updatedAt: row.updated_at,
   };
 }
 
@@ -382,5 +441,144 @@ export class PortsRepository {
       .prepare("SELECT * FROM port_audit_logs ORDER BY id DESC LIMIT ?")
       .all(limit) as RawAuditRow[];
     return rows.map(mapAuditRow);
+  }
+
+  /**
+   * Lists all configured scan workspaces ordered with default first, then ID.
+   */
+  public listWorkspaces(): ScanWorkspaceRecord[] {
+    const rows = this.db
+      .prepare("SELECT * FROM scan_workspaces ORDER BY is_default DESC, id ASC")
+      .all() as RawWorkspaceRow[];
+    return rows.map(mapWorkspaceRow);
+  }
+
+  /**
+   * Finds a scan workspace by primary key.
+   */
+  public findWorkspaceById(id: number): ScanWorkspaceRecord | null {
+    const row = this.db
+      .prepare("SELECT * FROM scan_workspaces WHERE id = ?")
+      .get(id) as RawWorkspaceRow | undefined;
+    return row ? mapWorkspaceRow(row) : null;
+  }
+
+  /**
+   * Finds a scan workspace by its normalized filesystem path.
+   */
+  public findWorkspaceByPath(normalizedPath: string): ScanWorkspaceRecord | null {
+    const row = this.db
+      .prepare("SELECT * FROM scan_workspaces WHERE path = ?")
+      .get(normalizedPath) as RawWorkspaceRow | undefined;
+    return row ? mapWorkspaceRow(row) : null;
+  }
+
+  /**
+   * Inserts a new scan workspace record.
+   */
+  public createWorkspace(input: {
+    label: string;
+    path: string;
+    enabled: boolean;
+    isDefault?: boolean;
+  }): ScanWorkspaceRecord {
+    const result = this.db
+      .prepare(
+        `INSERT INTO scan_workspaces (label, path, enabled, is_default)
+         VALUES (@label, @path, @enabled, @isDefault)`
+      )
+      .run({
+        label: input.label,
+        path: input.path,
+        enabled: input.enabled ? 1 : 0,
+        isDefault: input.isDefault ? 1 : 0,
+      });
+
+    const created = this.findWorkspaceById(Number(result.lastInsertRowid));
+    if (!created) {
+      throw new Error("Failed to read newly inserted scan workspace.");
+    }
+    return created;
+  }
+
+  /**
+   * Updates an existing scan workspace record.
+   */
+  public updateWorkspace(
+    id: number,
+    patch: { label?: string; path?: string; enabled?: boolean }
+  ): ScanWorkspaceRecord | null {
+    const existing = this.findWorkspaceById(id);
+    if (!existing) {
+      return null;
+    }
+
+    this.db
+      .prepare(
+        `UPDATE scan_workspaces
+         SET label = @label,
+             path = @path,
+             enabled = @enabled,
+             updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+         WHERE id = @id`
+      )
+      .run({
+        id,
+        label: patch.label ?? existing.label,
+        path: patch.path ?? existing.path,
+        enabled: (patch.enabled ?? existing.enabled) ? 1 : 0,
+      });
+
+    return this.findWorkspaceById(id);
+  }
+
+  /**
+   * Deletes a scan workspace record (cascading its folder rules).
+   */
+  public deleteWorkspace(id: number): ScanWorkspaceRecord | null {
+    const existing = this.findWorkspaceById(id);
+    if (!existing) {
+      return null;
+    }
+
+    this.db.prepare("DELETE FROM scan_workspaces WHERE id = ?").run(id);
+    return existing;
+  }
+
+  /**
+   * Lists persisted subfolder include/exclude rules for a workspace.
+   */
+  public findFolderRulesByWorkspace(workspaceId: number): ScanFolderRule[] {
+    const rows = this.db
+      .prepare(
+        "SELECT * FROM scan_folder_rules WHERE workspace_id = ? ORDER BY folder_name ASC"
+      )
+      .all(workspaceId) as RawFolderRuleRow[];
+    return rows.map(mapFolderRuleRow);
+  }
+
+  /**
+   * Upserts a batch of subfolder include/exclude rules inside a transaction.
+   */
+  public upsertFolderRules(workspaceId: number, rules: WorkspaceFolderRuleInput[]): void {
+    const stmt = this.db.prepare(
+      `INSERT INTO scan_folder_rules (workspace_id, folder_name, included)
+       VALUES (@workspaceId, @folderName, @included)
+       ON CONFLICT (workspace_id, folder_name) DO UPDATE SET
+         included = excluded.included,
+         updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`
+    );
+
+    const tx = this.db.transaction(() => {
+      for (const rule of rules) {
+        stmt.run({
+          workspaceId,
+          folderName: rule.folderName,
+          included: rule.included ? 1 : 0,
+        });
+      }
+    });
+
+    tx();
   }
 }

@@ -11,6 +11,7 @@ import { PortsService, probeLocalPort } from "./modules/ports/ports.service.js";
 export interface CreateAppOptions {
   db: Database.Database;
   workspaceRoot: string;
+  projectRoot?: string;
   corsOrigins: string[];
   portProber?: (port: number) => Promise<boolean>;
 }
@@ -54,7 +55,8 @@ export function createApp(options: CreateAppOptions): Hono {
   const portsService = new PortsService(
     portsRepo,
     options.workspaceRoot,
-    options.portProber ?? probeLocalPort
+    options.portProber ?? probeLocalPort,
+    options.projectRoot
   );
 
   app.route("/api/ports", createPortsRoutes(portsService));
