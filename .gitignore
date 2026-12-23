@@ -1,19 +1,63 @@
+# Dependencies & Build Outputs
 node_modules/
 dist/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# SQLite Databases & Temp Files
 data/*.sqlite
-data/*.sqlite-shm
-data/*.sqlite-wal
+data/*.sqlite-*
+data/*.db*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
 *.db-wal
 *.db-shm
+*.db-journal
+
+# Environment Variables & Secrets / Certificates
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 *.pem
 *.key
 *.pfx
 *.p12
+*.crt
+*.p8
+*.jks
+*.keystore
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS Metadata (macOS / Windows / Linux)
 .DS_Store
 ._*
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes
 Thumbs.db
+ehthumbs.db
 Desktop.ini
+*.stackdump
+.directory
+.Trash-*
 *~
+
+# Editors & Temp Files
+.vscode/
+.idea/
+*.swp
+*.swo
+*.tmp
+*.bak
