@@ -1,0 +1,32 @@
+{
+  "name": "@harborports/backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon",
+    "start": "node dist/server.js",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "port:list": "tsx src/cli/port-cli.ts list",
+    "port:check": "tsx src/cli/port-cli.ts check",
+    "port:suggest": "tsx src/cli/port-cli.ts suggest",
+    "port:register": "tsx src/cli/port-cli.ts register",
+    "port:scan": "tsx src/cli/port-cli.ts scan"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.14.1",
+    "better-sqlite3": "^13.2.0",
+    "hono": "^4.7.6",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^22.14.0",
+    "nodemon": "^3.1.9",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  }
+}

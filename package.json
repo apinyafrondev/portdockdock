@@ -1,0 +1,22 @@
+{
+  "name": "harborports_manager",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Centralized port and project registry for Kussoriz workspace",
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c cyan,green \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "test": "npm --prefix backend run test",
+    "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend run typecheck",
+    "port:list": "npm --prefix backend run port:list --silent",
+    "port:check": "npm --prefix backend run port:check --silent --",
+    "port:suggest": "npm --prefix backend run port:suggest --silent --",
+    "port:register": "npm --prefix backend run port:register --silent --",
+    "port:scan": "npm --prefix backend run port:scan --silent --"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
